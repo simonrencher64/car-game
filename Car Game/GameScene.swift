@@ -15,9 +15,9 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let wallCategory: UInt32 = 0x1 << 1
     
     //car handling variables
-    var maxSpeed: CGFloat = 1000
+    var maxSpeed: CGFloat = 10000
     var acceleration: CGFloat = 1000
-    var turnSpeed: CGFloat = 0.01
+    var turnSpeed: CGFloat = 0.001
     var turnDampner: CGFloat = 6
     
     //camera variables

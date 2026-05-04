@@ -32,7 +32,7 @@ struct RoadSection {
     }
     
     func createWall(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, rotation: CGFloat) -> SKSpriteNode {
-        var wall = SKSpriteNode(color: .black, size: CGSize(width: width, height: height))
+        let wall = SKSpriteNode(color: .black, size: CGSize(width: width, height: height))
         wall.position = CGPoint(x: x, y: y)
         wall.zRotation = rotation
         wall.physicsBody = SKPhysicsBody(rectangleOf: wall.size)
@@ -46,7 +46,7 @@ struct RoadSection {
         shapeNode.fillColor = .black
         shapeNode.lineWidth = 0
         
-        var wall = SKSpriteNode()
+        let wall = SKSpriteNode()
         wall.position = CGPoint(x: x, y: y)
         wall.physicsBody = SKPhysicsBody(circleOfRadius: radius)
         wall.physicsBody?.isDynamic = false
