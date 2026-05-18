@@ -15,9 +15,9 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let wallCategory: UInt32 = 0x1 << 1
     
     //car handling variables
-    var maxSpeed: CGFloat = 10000
-    var acceleration: CGFloat = 1000
-    var turnSpeed: CGFloat = 0.001
+    var maxSpeed: CGFloat = 2000
+    var acceleration: CGFloat = 1500
+    var turnSpeed: CGFloat = 0.002
     var turnDampner: CGFloat = 6
     
     //camera variables
@@ -26,7 +26,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     var cameraYOffset: CGFloat = 1000
     
     //road variables
-    var roadSize = CGFloat(1200)
+    var roadSize: CGFloat = 1200
     var wallThickness: CGFloat = 100
     var roadSectionLength: CGFloat = 1000
     var trackLength = 100
@@ -45,8 +45,8 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let sceneCamera = SKCameraNode()
     
     var wall: SKSpriteNode!
-    var roadPosition = CGPoint(x: 0, y: 0)
-    var roadRotation = CGFloat(0)
+    var roadSectionList = [SKNode]()
+    var currentRoadSection: Int = 0
     
     var particle: SKSpriteNode!
     
@@ -95,20 +95,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         
         
         
-        straightRoad(startx: roadPosition.x, starty: roadPosition.y, length: roadSectionLength, startAngle: roadRotation)
-        
-        
-        for _ in 1...trackLength {
-            let randomNum = Int.random(in: 0...1)
-            if randomNum == 0 {
-                angledRoad(startx: roadPosition.x, starty: roadPosition.y, length: roadSectionLength, startAngle: roadRotation, angleChange: -Double.pi/4)
-            } else {
-                angledRoad(startx: roadPosition.x, starty: roadPosition.y, length: roadSectionLength, startAngle: roadRotation, angleChange: Double.pi/4)
-            }
-            
-//            angledRoad(startx: roadPosition.x, starty: roadPosition.y, length: roadSectionLength, startAngle: roadRotation, angleChange: Double.random(in: -Double.pi/6...Double.pi/6))
-        }
-        endposition = CGPoint(x: roadPosition.x, y: roadPosition.y)
+        generateTrack()
         
         
     }
@@ -172,18 +159,6 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         let dx = cos(car.zRotation) * acceleration
         let dy = sin(car.zRotation) * acceleration
         
-//        if isRightPressed{
-//            rightButton.isHidden = false
-//        } else {
-//            rightButton.isHidden = true
-//        }
-//        
-//        if isLeftPressed{
-//            leftButton.isHidden = false
-//        } else {
-//            leftButton.isHidden = true
-//        }
-        
         if isLeftPressed && isRightPressed{
             car.physicsBody?.applyForce(CGVector(dx: -dx, dy: -dy))
         } else {
@@ -209,17 +184,12 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         speed = sqrt(pow(car.physicsBody!.velocity.dx, 2) + pow(car.physicsBody!.velocity.dy, 2)) //re-adjust speed value
         
         if isLeftPressed{
-            //car.color = .green
-            
             turnValue = turnValue + (1-turnValue)/turnDampner
         }
         if isRightPressed{
-            //car.color = .red
-            
             turnValue = turnValue + (-1-turnValue)/turnDampner
         }
         if isLeftPressed == false && isRightPressed == false{
-            //car.color = .blue
             turnValue = turnValue + (0-turnValue)/turnDampner
         }
         
@@ -238,7 +208,6 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
             cameraRotation += Double.pi*2
         }
         
-        //testText.text = "\(cameraRotation)"
         let carVelocityAngle = atan2(car.physicsBody!.velocity.dy, car.physicsBody!.velocity.dx)
         var carDriftMagnitude = abs(shortestAngleChange(start: car.zRotation, end: carVelocityAngle))
         if carDriftMagnitude > 1{
@@ -253,17 +222,62 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         sceneCamera.position.y = car.position.y + sin(cameraRotation) * cameraYOffset
         sceneCamera.zRotation = cameraRotation - Double.pi/2
         
+        
+        if currentRoadSection < trackLength{
+            let currentSectionPosition = roadSectionList[currentRoadSection].position
+            let currentSectionDistancex = currentSectionPosition.x - car.position.x
+            let currentSectionDistancey = currentSectionPosition.y - car.position.y
+            let currentSectionDistance = sqrt(pow(currentSectionDistancex, 2) + pow(currentSectionDistancey, 2))
+            
+            if currentSectionDistance < roadSize/2{
+                for (_, child) in roadSectionList[currentRoadSection].children.enumerated() {
+                    if let sprite = child as? SKSpriteNode {
+                        sprite.color = .blue
+                        sprite.physicsBody?.categoryBitMask = wallCategory
+                    }
+                }
+                if currentRoadSection >= 3{
+                    for (_, child) in roadSectionList[currentRoadSection-3].children.enumerated() {
+                        if let sprite = child as? SKSpriteNode {
+                            sprite.color = .red
+                            sprite.physicsBody?.categoryBitMask = none
+                        }
+                    }
+                }
+                currentRoadSection += 1
+            }
+        }
+        
+        
+        if currentRoadSection >= 3{
+            let pastSectionPosition = roadSectionList[currentRoadSection - 2].position
+            let pastSectionDistancex = pastSectionPosition.x - car.position.x
+            let pastSectionDistancey = pastSectionPosition.y - car.position.y
+            let pastSectionDistance = sqrt(pow(pastSectionDistancex, 2) + pow(pastSectionDistancey, 2))
+            
+            if pastSectionDistance < roadSize/2{
+                for (_, child) in roadSectionList[currentRoadSection - 3].children.enumerated() {
+                    if let sprite = child as? SKSpriteNode {
+                        sprite.color = .blue
+                        sprite.physicsBody?.categoryBitMask = wallCategory
+                    }
+                }
+                
+                if currentRoadSection < trackLength{
+                    for (_, child) in roadSectionList[currentRoadSection].children.enumerated() {
+                        if let sprite = child as? SKSpriteNode {
+                            sprite.color = .red
+                            sprite.physicsBody?.categoryBitMask = none
+                        }
+                    }
+                }
+                currentRoadSection -= 1
+            }
+        }
+        
+        
         time += 1
         timerText.text = "\(round(time/60*10)/10)"
-        
-        if(abs(car.position.x - endposition.x) < 1000) && (abs(car.position.y - endposition.y) < 1000){
-            car.color = .purple
-            let nextScene = EndScene(fileNamed: "EndScene")
-            nextScene?.finalScore = round(time/60*10)/10
-            nextScene?.scaleMode = .aspectFill
-            let transition = SKTransition.fade(withDuration: 1.0)
-            view?.presentScene(nextScene!, transition: transition)
-        }
     }
     
     func shortestAngleChange(start: CGFloat, end: CGFloat) -> CGFloat{
@@ -293,79 +307,109 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         particle.run(sequence)
     }
     
-    func makeWall(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat, rotation: CGFloat){
-        wall = SKSpriteNode(color: .black, size: CGSize(width: width, height: height))
-        wall.position = CGPoint(x: x, y: y)
+    func generateTrack(){
+        //Loop through creating track sections and putting each section in a list and adding it to the scene
+        
+        var roadPosition = CGPoint(x: 0, y: 0)
+        var roadAngle = CGFloat(-Double.pi/2)
+        
+        for _ in 0..<trackLength{
+            let (roadSection, newRoadPosition, newRoadAngle) = createRoadSection(angle: Double.random(in: -1.0...1.0), roadWidth: roadSize, roadLength: roadSectionLength, wallWidth: wallThickness)
+            roadSectionList.append(roadSection)
+            
+            
+            roadSection.zRotation = roadAngle
+            roadSection.position = roadPosition
+            
+            let newRoadPositionDist = sqrt(pow(newRoadPosition.x, 2) + pow(newRoadPosition.y, 2))
+            
+            
+            
+            roadPosition.x += cos(roadAngle+newRoadAngle/2 + .pi/2) * newRoadPositionDist
+            roadPosition.y += sin(roadAngle+newRoadAngle/2 + .pi/2) * newRoadPositionDist
+            
+            roadAngle += newRoadAngle
+            
+            addChild(roadSection)
+        }
+        
+        
+    }
+    
+    func createRoadSection(angle: CGFloat, roadWidth: CGFloat, roadLength: CGFloat, wallWidth: CGFloat)->(roadSection: SKNode, endingPoint: CGPoint, endingAngle: CGFloat){
+        //Create the different road pieces and combine them into one sprite and return that sprite
+        let (wallPositions, wallLengths, wallRotations, newRoadPosition, newRoadAngle) = getWallPositions(angle: angle, roadWidth: roadWidth, roadLength: roadLength)
+        
+        let roadSection = SKNode()
+        
+        for i in 0..<wallPositions.count {
+            let wall = createWall(position: wallPositions[i], size: CGSize(width: wallWidth, height: wallLengths[i]), rotation: wallRotations[i])
+            roadSection.addChild(wall)
+        }
+        
+        return (roadSection, newRoadPosition, newRoadAngle)
+        
+    }
+    
+    func createWall(position: CGPoint, size: CGSize, rotation: CGFloat)->SKSpriteNode{
+        //creates one rectangular sprite and returns it
+        wall = SKSpriteNode(color: .red, size: size)
+        wall.position = position
         wall.zRotation = rotation
-        wall.physicsBody = SKPhysicsBody(rectangleOf: wall.size)
+        wall.physicsBody = SKPhysicsBody(rectangleOf: size)
         wall.physicsBody?.isDynamic = false
-        wall.physicsBody?.categoryBitMask = wallCategory
-        addChild(wall)
+        wall.physicsBody?.categoryBitMask = none
+        
+        return wall
     }
     
-    func makeCircleWall(x: CGFloat, y: CGFloat, radius: CGFloat){
-        let shapeNode = SKShapeNode(circleOfRadius: radius)
-        shapeNode.fillColor = .black
-        shapeNode.lineWidth = 0
+    func getWallPositions(angle: CGFloat, roadWidth: CGFloat, roadLength: CGFloat)->(wallPositions: [CGPoint], wallLengths: [CGFloat], wallRotations: [CGFloat], endingPoint: CGPoint, endingRotation: CGFloat){
+        //does the math to find the positions of all the walls
         
-        wall = SKSpriteNode()
-        wall.position = CGPoint(x: x, y: y)
-        wall.physicsBody = SKPhysicsBody(circleOfRadius: radius)
-        wall.physicsBody?.isDynamic = false
-        wall.physicsBody?.categoryBitMask = wallCategory
+        //calculates necessary angles
+        let rotAngle = angle + .pi/2
+        let midAngle = rotAngle - angle/2
         
-        addChild(wall)
-        wall.addChild(shapeNode)
+        //gets all the corner points of the road section
+        let middle = CGPoint(x: 0, y: roadLength/2)
+        
+        let middleLeftx = middle.x + cos(midAngle+Double.pi/2)*((roadWidth/2)/cos(angle/2))
+        let middleLefty = middle.y + sin(midAngle+Double.pi/2)*((roadWidth/2)/cos(angle/2))
+        let middleLeft = CGPoint(x: middleLeftx, y: middleLefty)
+        
+        let middleRightx = middle.x + cos(midAngle-Double.pi/2)*((roadWidth/2)/cos(angle/2))
+        let middleRighty = middle.y + sin(midAngle-Double.pi/2)*((roadWidth/2)/cos(angle/2))
+        let middleRight = CGPoint(x: middleRightx, y: middleRighty)
+        
+        let topMiddle = CGPoint(x: cos(rotAngle)*(roadLength/2), y: middle.y + sin(rotAngle)*(roadLength/2))
+        let topLeft = CGPoint(x: topMiddle.x + cos(rotAngle+Double.pi/2)*(roadWidth/2), y: topMiddle.y + sin(rotAngle+Double.pi/2)*(roadWidth/2))
+        let topRight = CGPoint(x: topMiddle.x + cos(rotAngle-Double.pi/2)*(roadWidth/2), y: topMiddle.y + sin(rotAngle-Double.pi/2)*(roadWidth/2))
+        
+        
+        //gets the position of the walls based on the points
+        let bottomLeftWall = CGPoint(x: -roadWidth/2, y: middleLeft.y/2)
+        let bottomRightWall = CGPoint(x: roadWidth/2, y: middleRight.y/2)
+        
+        let topLeftWall = CGPoint(x: middleLeft.x + (topLeft.x-middleLeft.x)/2, y: middleLeft.y + (topLeft.y-middleLeft.y)/2)
+        let topRightWall = CGPoint(x: middleRight.x + (topRight.x-middleRight.x)/2, y: middleRight.y + (topRight.y-middleRight.y)/2)
+        
+        //gets the length of each wall
+        let bottomLeftWallLength = middleLeft.y
+        let bottomRightWallLength = middleRight.y
+        let topLeftWallLength = sqrt(pow(middleLeft.x - topLeft.x, 2) + pow(middleLeft.y - topLeft.y, 2))
+        let topRightWallLength = sqrt(pow(middleRight.x - topRight.x, 2) + pow(middleRight.y - topRight.y, 2))
+        
+        //gets rotations of each wall
+        let bottomLeftWallRotation: CGFloat = 0
+        let bottomRightWallRotation: CGFloat = 0
+        let topLeftWallRotation = angle
+        let topRightWallRotation = angle
+        
+        return ([bottomLeftWall, bottomRightWall, topLeftWall, topRightWall],
+                [bottomLeftWallLength, bottomRightWallLength, topLeftWallLength, topRightWallLength],
+                [bottomLeftWallRotation, bottomRightWallRotation, topLeftWallRotation, topRightWallRotation],
+                topMiddle,
+                angle
+        )
     }
-    
-    func straightRoad(startx: CGFloat, starty: CGFloat, length: CGFloat, startAngle: CGFloat){
-        let x1 = startx + cos(startAngle-Double.pi/2)*(roadSize/2) + cos(startAngle)*(length/2)
-        let y1 = starty + sin(startAngle-Double.pi/2)*(roadSize/2) + sin(startAngle)*(length/2)
-        let x2 = startx + cos(startAngle+Double.pi/2)*(roadSize/2) + cos(startAngle)*(length/2)
-        let y2 = starty + sin(startAngle+Double.pi/2)*(roadSize/2) + sin(startAngle)*(length/2)
-        
-        makeWall(x: x1, y: y1, width: length, height: wallThickness, rotation: startAngle)
-        makeWall(x: x2, y: y2, width: length, height: wallThickness, rotation: startAngle)
-        
-        roadPosition.x = startx + cos(startAngle)*length
-        roadPosition.y = starty + sin(startAngle)*length
-    }
-    
-    func angledRoad(startx: CGFloat, starty: CGFloat, length: CGFloat, startAngle: CGFloat, angleChange: CGFloat){
-        let middleAngle = startAngle + angleChange/2
-        
-        let middlex = startx + cos(startAngle)*(length/2)
-        let middley = starty + sin(startAngle)*(length/2)
-        
-        let endx = middlex + cos(startAngle+angleChange)*(length/2)
-        let endy = middley + sin(startAngle+angleChange)*(length/2)
-        
-        let leftx1 = startx + cos(startAngle-Double.pi/2)*(roadSize/2)
-        let lefty1 = starty + sin(startAngle-Double.pi/2)*(roadSize/2)
-        let leftx2 = middlex + cos(middleAngle-Double.pi/2)*((roadSize/2)/cos(middleAngle-startAngle))
-        let lefty2 = middley + sin(middleAngle-Double.pi/2)*((roadSize/2)/cos(middleAngle-startAngle))
-        let leftx3 = endx + cos(startAngle+angleChange-Double.pi/2)*(roadSize/2)
-        let lefty3 = endy + sin(startAngle+angleChange-Double.pi/2)*(roadSize/2)
-        
-        let rightx1 = startx + cos(startAngle+Double.pi/2)*(roadSize/2)
-        let righty1 = starty + sin(startAngle+Double.pi/2)*(roadSize/2)
-        let rightx2 = middlex + cos(middleAngle+Double.pi/2)*((roadSize/2)/cos(middleAngle-startAngle))
-        let righty2 = middley + sin(middleAngle+Double.pi/2)*((roadSize/2)/cos(middleAngle-startAngle))
-        let rightx3 = endx + cos(startAngle+angleChange+Double.pi/2)*(roadSize/2)
-        let righty3 = endy + sin(startAngle+angleChange+Double.pi/2)*(roadSize/2)
-        
-        makeWall(x: leftx1 + (leftx2-leftx1)/2, y: lefty1 + (lefty2-lefty1)/2, width: sqrt(pow(leftx1-leftx2, 2) + pow(lefty1-lefty2, 2)), height: wallThickness, rotation: startAngle)
-        makeWall(x: leftx2 + (leftx3-leftx2)/2, y: lefty2 + (lefty3-lefty2)/2, width: sqrt(pow(leftx2-leftx3, 2) + pow(lefty2-lefty3, 2)), height: wallThickness, rotation: startAngle+angleChange)
-        
-        makeWall(x: rightx1 + (rightx2-rightx1)/2, y: righty1 + (righty2-righty1)/2, width: sqrt(pow(rightx1-rightx2, 2) + pow(righty1-righty2, 2)), height: wallThickness, rotation: startAngle)
-        makeWall(x: rightx2 + (rightx3-rightx2)/2, y: righty2 + (righty3-righty2)/2, width: sqrt(pow(rightx2-rightx3, 2) + pow(righty2-righty3, 2)), height: wallThickness, rotation: startAngle+angleChange)
-        
-        makeCircleWall(x: leftx2, y: lefty2, radius: wallThickness/2)
-        makeCircleWall(x: rightx2, y: righty2, radius: wallThickness/2)
-        
-        roadPosition.x = endx
-        roadPosition.y = endy
-        roadRotation = startAngle + angleChange
-    }
-    
 }
