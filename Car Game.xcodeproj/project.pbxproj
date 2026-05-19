@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXFileReference section */
@@ -11,11 +11,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		759F24A02F3A5FE500B314FB /* Car Game */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Car Game";
-			sourceTree = "<group>";
-		};
+		759F24A02F3A5FE500B314FB /* Car Game */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Car Game"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +82,7 @@
 				};
 			};
 			buildConfigurationList = 759F24992F3A5FE500B314FB /* Build configuration list for PBXProject "Car Game" */;
+			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -94,7 +91,6 @@
 			);
 			mainGroup = 759F24952F3A5FE500B314FB;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
 			productRefGroup = 759F249F2F3A5FE500B314FB /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
