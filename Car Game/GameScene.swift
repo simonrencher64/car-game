@@ -9,6 +9,7 @@ import SpriteKit
 import GameplayKit
 
 class GameScene: SKScene, SKPhysicsContactDelegate {
+    var connectionManager: MPConnectionManager?
     
     let none: UInt32 = 0
     let carCategory: UInt32 = 0x1 << 0
@@ -60,6 +61,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     override func didMove(to view: SKView) {
         
         self.physicsWorld.contactDelegate = self
+        view.isMultipleTouchEnabled = true
         
         sceneCamera.xScale = cameraScale
         sceneCamera.yScale = cameraScale

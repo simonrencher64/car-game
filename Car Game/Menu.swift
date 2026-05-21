@@ -43,7 +43,6 @@ struct Menu: View {
     @State private var hasEnteredRoom = false
     @State private var isHost: Bool = false
     @StateObject var connectionManager: MPConnectionManager
-    @StateObject var gameManager: GameManager
     @State private var username: String = ""
     @State var startGame = false
     
@@ -51,13 +50,13 @@ struct Menu: View {
         let yourName = yourName
         username = yourName
         _connectionManager = StateObject(wrappedValue: MPConnectionManager(yourName: yourName))
-        _gameManager = StateObject(wrappedValue: GameManager())
     }
     
     var scene: SKScene {
         print("scene called")
         let scene = GameScene(fileNamed: "GameScene")
         scene?.scaleMode = .aspectFill
+        scene?.connectionManager = connectionManager
         return scene!
     
     }
@@ -66,13 +65,12 @@ struct Menu: View {
     
     var body: some View {
             VStack {
-                if startGame {
+                if connectionManager.gameStarted {
                     SpriteView(scene: scene)
                         .ignoresSafeArea()
                 } else if hasEnteredRoom {
                     RoomView(isHost: isHost)
                         .environmentObject(connectionManager)
-                        .environmentObject(gameManager)
                 } else {
                     MPPeersView(hasEnteredRoom: $hasEnteredRoom)
                         .environmentObject(connectionManager)

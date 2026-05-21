@@ -18,11 +18,12 @@ class MPConnectionManager: NSObject, ObservableObject {
     let myPeerID: MCPeerID
     let nearbyServiceAdvertiser: MCNearbyServiceAdvertiser
     let nearbyServiceBrowser: MCNearbyServiceBrowser
-    var game: Menu?
     
-    func setup(game:Menu) {
-        self.game = game
-    }
+    
+    @Published var gameStarted = false
+    
+    
+    
     
     @Published var availablePeers = [MCPeerID]()
     @Published var receivedInvite: Bool = false
@@ -86,6 +87,11 @@ class MPConnectionManager: NSObject, ObservableObject {
             }
         }
     }
+    
+    
+    func startGame(isHost: Bool) {
+        gameStarted = true
+    }
 }
 
 extension MPConnectionManager: MCNearbyServiceBrowserDelegate {
@@ -141,8 +147,9 @@ extension MPConnectionManager: MCSessionDelegate {
             DispatchQueue.main.async {
                 switch gameMove.action {
                 case .start:
-                    self.game?.startGame = true
-                    print("recieved")
+                    self.startGame(isHost: false)
+                    
+                    
                 case .move:
                     break
                 case .reset:

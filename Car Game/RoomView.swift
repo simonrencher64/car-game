@@ -10,7 +10,6 @@ import MultipeerConnectivity
 
 struct RoomView: View {
     @EnvironmentObject var connectionManager: MPConnectionManager
-    @EnvironmentObject var gameManager: GameManager
     
     @State var isHost: Bool
     
@@ -28,7 +27,9 @@ struct RoomView: View {
             }
             if isHost {
                 Button("Start Game") {
-                    gameManager.startGame = true
+                    let gameMove = MPGameMove(action: .start)
+                    connectionManager.send(gameMove: gameMove)
+                    connectionManager.startGame(isHost: isHost)
                 }
             }
         }
