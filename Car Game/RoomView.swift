@@ -29,7 +29,7 @@ struct RoomView: View {
                 Button("Start Game") {
                     let gameMove = MPGameMove(action: .start)
                     connectionManager.send(gameMove: gameMove)
-                    connectionManager.startGame(isHost: isHost)
+                    connectionManager.startGame(isHost: true)
                 }
             }
         }

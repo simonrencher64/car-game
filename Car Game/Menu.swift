@@ -46,12 +46,6 @@ struct Menu: View {
     @State private var username: String = ""
     @State var startGame = false
     
-    init(yourName: String) {
-        let yourName = yourName
-        username = yourName
-        _connectionManager = StateObject(wrappedValue: MPConnectionManager(yourName: yourName))
-    }
-    
     var scene: SKScene {
         print("scene called")
         let scene = GameScene(fileNamed: "GameScene")
@@ -61,11 +55,20 @@ struct Menu: View {
     
     }
     
+    init(yourName: String) {
+        let yourName = yourName
+        username = yourName
+        _connectionManager = StateObject(wrappedValue: MPConnectionManager(yourName: yourName))
+    }
+    
+    
+    
 
     
     var body: some View {
             VStack {
                 if connectionManager.gameStarted {
+                    
                     SpriteView(scene: scene)
                         .ignoresSafeArea()
                 } else if hasEnteredRoom {

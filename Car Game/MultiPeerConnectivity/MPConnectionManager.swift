@@ -21,6 +21,7 @@ class MPConnectionManager: NSObject, ObservableObject {
     
     
     @Published var gameStarted = false
+    @Published var isHost = false
     
     
     
@@ -91,6 +92,7 @@ class MPConnectionManager: NSObject, ObservableObject {
     
     func startGame(isHost: Bool) {
         gameStarted = true
+        self.isHost = isHost
     }
 }
 
@@ -157,6 +159,8 @@ extension MPConnectionManager: MCSessionDelegate {
                 case .end:
                     self.session.disconnect()
                     self.isHostingRoom = true
+                case .track:
+                    break
                 }
             }
         }

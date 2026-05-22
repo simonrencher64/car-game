@@ -9,7 +9,7 @@ import SpriteKit
 import GameplayKit
 
 class GameScene: SKScene, SKPhysicsContactDelegate {
-    var connectionManager: MPConnectionManager?
+    var connectionManager: MPConnectionManager!
     
     let none: UInt32 = 0
     let carCategory: UInt32 = 0x1 << 0
@@ -31,6 +31,8 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     var wallThickness: CGFloat = 100
     var roadSectionLength: CGFloat = 1000
     var trackLength = 100
+    //generation variables
+    var maxAngleChange = CGFloat(0.1)
     
     
     var leftButton = SKSpriteNode()
@@ -45,6 +47,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     
     let sceneCamera = SKCameraNode()
     
+    var roadAngleList: [CGFloat] = []
     var wall: SKSpriteNode!
     var roadSectionList = [SKNode]()
     var currentRoadSection: Int = 0
@@ -96,8 +99,14 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         addChild(car)
         
         
-        
-        generateTrack()
+        if (connectionManager.isHost){
+            generateTrack()
+            let nodeDataList: [nodeData]
+            for node in roadSectionList{
+                nodeDataList.append()
+            }
+            connectionManager.send(gameMove: )
+        }
         
         
     }
@@ -316,7 +325,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         var roadAngle = CGFloat(-Double.pi/2)
         
         for _ in 0..<trackLength{
-            let (roadSection, newRoadPosition, newRoadAngle) = createRoadSection(angle: Double.random(in: -1.0...1.0), roadWidth: roadSize, roadLength: roadSectionLength, wallWidth: wallThickness)
+            let (roadSection, newRoadPosition, newRoadAngle) = createRoadSection(angle: Double.random(in: -maxAngleChange...maxAngleChange), roadWidth: roadSize, roadLength: roadSectionLength, wallWidth: wallThickness)
             roadSectionList.append(roadSection)
             
             
