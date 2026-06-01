@@ -10,7 +10,7 @@ import GameplayKit
 
 class EndScene: SKScene {
     
-    var finalScore = CGFloat()
+    var finalScore = String()
     
     override func didMove(to view: SKView) {
         let scoreText = SKLabelNode()

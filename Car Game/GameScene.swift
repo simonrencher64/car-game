@@ -16,9 +16,9 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let wallCategory: UInt32 = 0x1 << 1
     
     //car handling variables
-    var maxSpeed: CGFloat = 2000
-    var acceleration: CGFloat = 1500
-    var turnSpeed: CGFloat = 0.002
+    var maxSpeed: CGFloat = 1500
+    var acceleration: CGFloat = 1000
+    var turnSpeed: CGFloat = 0.0015
     var turnDampner: CGFloat = 6
     
     //camera variables
@@ -28,11 +28,11 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     
     //road variables
     var roadSize: CGFloat = 1200
-    var wallThickness: CGFloat = 100
+    var wallThickness: CGFloat = 50
     var roadSectionLength: CGFloat = 1000
     var trackLength = 100
     //generation variables
-    var maxAngleChange = CGFloat(0.1)
+    var maxAngleChange = CGFloat(1)
     
     
     var leftButton = SKSpriteNode()
@@ -99,14 +99,16 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         addChild(car)
         
         
-        if (connectionManager.isHost){
-            generateTrack()
-            let nodeDataList: [nodeData]
-            for node in roadSectionList{
-                nodeDataList.append()
-            }
-            connectionManager.send(gameMove: )
-        }
+//        if (connectionManager.isHost){
+//            generateTrack()
+//            let nodeDataList: [nodeData]
+//            for node in roadSectionList{
+//                nodeDataList.append()
+//            }
+//            connectionManager.send(gameMove: )
+//        }
+        
+        generateTrack()
         
         
     }
@@ -284,6 +286,13 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
                 }
                 currentRoadSection -= 1
             }
+        }
+        if currentRoadSection == trackLength{
+            let nextScene = EndScene(fileNamed: "EndScene")
+            nextScene?.scaleMode = .aspectFill
+            nextScene?.finalScore = timerText.text ?? "no value"
+            let transition = SKTransition.fade(withDuration: 1.0)
+            self.view?.presentScene(nextScene!, transition: transition)
         }
         
         
