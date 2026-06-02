@@ -11,7 +11,6 @@ import MultipeerConnectivity
 struct MPPeersView: View {
     
     @EnvironmentObject var connectionManager: MPConnectionManager
-    //@EnvironmentObject var game: GameService
     @Binding var hasEnteredRoom: Bool
     var body: some View {
         VStack {
@@ -22,7 +21,6 @@ struct MPPeersView: View {
                     Spacer()
                     Button("Select") {
                         connectionManager.nearbyServiceBrowser.invitePeer(peer, to: connectionManager.session, withContext: nil, timeout: 30)
-                        
                     }
                     .buttonStyle(.borderedProminent)
                 }

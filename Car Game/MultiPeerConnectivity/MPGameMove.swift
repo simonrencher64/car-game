@@ -13,17 +13,9 @@ struct MPGameMove: Codable {
         case start, move, reset, end, track
     }
     let action: Action
-    let trackData: trackData?
     
     func data() -> Data? {
         try? JSONEncoder().encode(self)
     }
 }
 
-struct trackData: Codable {
-    let angleList: [CGFloat]
-    let roadSize: CGFloat
-    let wallThickness: CGFloat
-    let roadSectionLength: CGFloat
-    let trackLength: CGFloat
-}

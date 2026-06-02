@@ -9,7 +9,7 @@ import SpriteKit
 import GameplayKit
 
 class GameScene: SKScene, SKPhysicsContactDelegate {
-    var connectionManager: MPConnectionManager!
+    var gameController: GameController!
     
     let none: UInt32 = 0
     let carCategory: UInt32 = 0x1 << 0
@@ -99,15 +99,15 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         addChild(car)
         
         
-        if (connectionManager.isHost){
-            generateTrack()
-            let nodeDataList: [nodeData]
-            for node in roadSectionList{
-                nodeDataList.append()
-            }
-            connectionManager.send(gameMove: )
-        }
-        
+//        if (gameController.isHost){
+//            generateTrack()
+//            let nodeDataList: [nodeData]
+//            for node in roadSectionList{
+//                nodeDataList.append()
+//            }
+//            gameController.send(gameMove: )
+//        }
+        generateTrack()
         
     }
     

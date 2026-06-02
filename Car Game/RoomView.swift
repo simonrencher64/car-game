@@ -9,46 +9,44 @@ import SwiftUI
 import MultipeerConnectivity
 
 struct RoomView: View {
-    @EnvironmentObject var connectionManager: MPConnectionManager
+    @EnvironmentObject var gameController: GameController
     
-    @State var isHost: Bool
     
-    init(isHost: Bool){
-        self.isHost = isHost
-    }
+    
+    
     
     var body: some View {
         VStack(){
             Text("Players in the room:")
-            List(connectionManager.session.connectedPeers, id: \.self) { peer in
+            List(gameController.connectionManager.session.connectedPeers, id: \.self) { peer in
                 HStack {
                     Text(peer.displayName)
                 }
             }
-            if isHost {
+            if gameController.isHost {
                 Button("Start Game") {
                     let gameMove = MPGameMove(action: .start)
-                    connectionManager.send(gameMove: gameMove)
-                    connectionManager.startGame(isHost: true)
+                    gameController.connectionManager.send(gameMove: gameMove)
+                    gameController.startGame(isHost: true)
                 }
             }
         }
         .onAppear {
-            if isHost {
-                connectionManager.isHostingRoom = true
+            if gameController.isHost {
+                gameController.connectionManager.isHostingRoom = true
             } else {
-                connectionManager.isHostingRoom = false
+                gameController.connectionManager.isHostingRoom = false
             }
         }
-        .alert("Received join request from \(connectionManager.receivedInviteFrom?.displayName ?? "Unknown")", isPresented: $connectionManager.receivedInvite) {
+        .alert("Received join request from \(gameController.connectionManager.receivedInviteFrom?.displayName ?? "Unknown")", isPresented: $gameController.connectionManager.receivedInvite) {
             Button("Accept") {
-                if let invitationHandler = connectionManager.invitationHandler {
-                    invitationHandler(true, connectionManager.session)
+                if let invitationHandler = gameController.connectionManager.invitationHandler {
+                    invitationHandler(true, gameController.connectionManager.session)
                     
                 }
             }
             Button("Reject") {
-                if let invitationHandler = connectionManager.invitationHandler {
+                if let invitationHandler = gameController.connectionManager.invitationHandler {
                     invitationHandler(false, nil)
                 }
             }
@@ -58,5 +56,5 @@ struct RoomView: View {
 }
 
 #Preview {
-    RoomView(isHost: false)
+    RoomView()
 }

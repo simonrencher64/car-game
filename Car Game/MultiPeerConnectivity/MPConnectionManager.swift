@@ -20,8 +20,7 @@ class MPConnectionManager: NSObject, ObservableObject {
     let nearbyServiceBrowser: MCNearbyServiceBrowser
     
     
-    @Published var gameStarted = false
-    @Published var isHost = false
+    
     
     
     
@@ -90,10 +89,7 @@ class MPConnectionManager: NSObject, ObservableObject {
     }
     
     
-    func startGame(isHost: Bool) {
-        gameStarted = true
-        self.isHost = isHost
-    }
+    
 }
 
 extension MPConnectionManager: MCNearbyServiceBrowserDelegate {
@@ -149,8 +145,8 @@ extension MPConnectionManager: MCSessionDelegate {
             DispatchQueue.main.async {
                 switch gameMove.action {
                 case .start:
-                    self.startGame(isHost: false)
-                    
+                    //gameController.startGame(isHost: false)
+                    break
                     
                 case .move:
                     break

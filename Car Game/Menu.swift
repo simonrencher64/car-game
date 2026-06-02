@@ -41,8 +41,8 @@ struct UsernameView: View {
 
 struct Menu: View {
     @State private var hasEnteredRoom = false
-    @State private var isHost: Bool = false
-    @StateObject var connectionManager: MPConnectionManager
+//    @StateObject var connectionManager: MPConnectionManager
+    @StateObject var gameController: GameController
     @State private var username: String = ""
     @State var startGame = false
     
@@ -50,7 +50,7 @@ struct Menu: View {
         print("scene called")
         let scene = GameScene(fileNamed: "GameScene")
         scene?.scaleMode = .aspectFill
-        scene?.connectionManager = connectionManager
+        scene?.gameController = gameController
         return scene!
     
     }
@@ -58,7 +58,8 @@ struct Menu: View {
     init(yourName: String) {
         let yourName = yourName
         username = yourName
-        _connectionManager = StateObject(wrappedValue: MPConnectionManager(yourName: yourName))
+        //_connectionManager = StateObject(wrappedValue: MPConnectionManager(yourName: yourName))
+        _gameController = StateObject(wrappedValue: GameController(yourName: yourName))
     }
     
     
@@ -67,19 +68,19 @@ struct Menu: View {
     
     var body: some View {
             VStack {
-                if connectionManager.gameStarted {
+                if gameController.gameStarted {
                     
                     SpriteView(scene: scene)
                         .ignoresSafeArea()
                 } else if hasEnteredRoom {
-                    RoomView(isHost: isHost)
-                        .environmentObject(connectionManager)
+                    RoomView()
+                        .environmentObject(gameController)
                 } else {
                     MPPeersView(hasEnteredRoom: $hasEnteredRoom)
-                        .environmentObject(connectionManager)
+                        .environmentObject(gameController)
                     Button("Create Room") {
                         hasEnteredRoom = true
-                        isHost = true
+                        gameController.isHost = true
                     }.buttonStyle(.borderedProminent)
                     Text(username)
                 }
